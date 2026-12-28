@@ -1,4 +1,4 @@
-<meta name="dash-one-writer">
+<!DOCTYPE html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Monitoring Target HC</title><style>:root{--color-fg:#1a1a19;--color-fg-muted:#6b6a65;--color-bg:#faf9f5;--color-panel:#fff;--color-border-line:#e5e3da;--color-ok:#2e7d32;--color-warn:#b7791f;--color-bad:#c62828;--font-anthropic-sans:system-ui;--font-anthropic-serif:Georgia;--cds-font-size-caption:12px;--cds-font-size-heading:16px;--cds-font-size-title:24px;--cds-font-weight-medium:600;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:18px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:10px}body{background:var(--color-bg);margin:0;padding:20px}</style><form id="isi-link" hidden style="display:flex;gap:8px;margin-bottom:10px"><input name="u" placeholder="Tempel link CSV Google Sheets" aria-label="Link CSV" style="flex:1;padding:9px 14px;border:1px solid #dbe2ee;border-radius:999px"><button style="padding:9px 18px;border:0;border-radius:999px;background:#14213d;color:#fff;font-weight:600">Tampilkan</button></form><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><span id="status" style="background:#fff;color:#14213d;border:1px solid #dbe2ee;border-radius:999px;padding:6px 14px;font:600 12px 'Segoe UI',system-ui">Memuat data…</span></div><meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
 .x{--navy:#0f2342;--lime:#c8f250;display:flex;flex-direction:column;font-family:'Segoe UI',var(--font-anthropic-sans),sans-serif;color:var(--color-fg);font-variant-numeric:tabular-nums}
@@ -300,6 +300,30 @@
 <div class="blk" id="kelas" data-embeddable><div class="head"><div class="unduh bagian"><button type="button" class="utama" aria-haspopup="true">Unduh</button><div class="menu" hidden><button type="button" data-unduh="png">Gambar (PNG)</button><button type="button" data-unduh="pdf">Dokumen (PDF)</button></div></div><h2><svg class="ik h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.500 20h19z"/><path d="M12 10v4M12 17v.5"/></svg>Home Connect vs Problem class</h2></div><div class="p-wrap"><table class="p pk" data-draw="pk" data-source="pivot_kendala" data-row-key="kunci"></table></div></div>
 </div>
 <script>
+const sah=u=>/^https:\/\/docs\.google\.com\/spreadsheets\/[^ ]*output=csv/.test(u||'');
+function cariLink(){let u='';try{u=decodeURIComponent(location.hash.slice(1))}catch(e){}if(sah(u)){try{localStorage.setItem('csv',u)}catch(e){}return u}try{u=localStorage.getItem('csv')}catch(e){u=''}return sah(u)?u:''}
+let URL_CSV=cariLink();
+const RIW={rows:[]};
+const L={},C={},D={},P={};let M={},ANS=null,cap='';
+const get=id=>{if(id in M)return M[id];if(id==='harian_db')return M[id]=[];if(id==='riwayat')return M[id]=RIW.rows;if(id==='hc')return M[id]=L.hc({answer:ANS});return M[id]=C[id].fn(...C[id].inputs.map(get));};
+window.dash={loader:(i,o)=>L[i]=o.fn,calc:(i,o)=>C[i]=o,draw:(n,f)=>{D[n]=f},data:id=>{if(!ANS)return{status:'loading'};try{return{status:'ok',data:get(id)}}catch(e){console.error(e);return{status:'error'}}},params:()=>P,setParams(o){Object.assign(P,o);M={};render()},setLink(){},colors:['#2a78d6','#1baf7a','#eda100','#e87ba4']};
+window.claude={use:async()=>({save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}})};
+function render(){for(const n in D)document.querySelectorAll('[data-draw='+n+']').forEach(e=>D[n](e));const k=document.querySelector('input[type=date]');if(k&&k.max)k.setAttribute('min',k.max.slice(0,8)+'01')}
+function bacaCsv(s){const out=[];let row=[],v='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){v+='"';i++}else q=false}else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v);out.push(row);row=[];v=''}else if(c!=='\r')v+=c}if(v||row.length){row.push(v);out.push(row)}return out}
+async function muat(){
+  const tanda=document.getElementById('status');
+  if(!URL_CSV){tanda.textContent='Buka lewat link tim, atau tempel link CSV di atas';document.getElementById('isi-link').hidden=false;return}
+  document.getElementById('isi-link').hidden=true;
+  try{
+    const r=await fetch(URL_CSV,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const teks=await r.text(),baris=bacaCsv(teks);
+    if(!baris[1]||!baris[1].includes('Stasiun_Mitra'))throw new Error('isi CSV tidak dikenali');
+    if(teks!==cap){const baru={values:baris.slice(1)};L.hc({answer:baru});cap=teks;ANS=baru;M={};render()}
+    tanda.textContent='Data dari Google Sheets · dicek pukul '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){console.error(e);tanda.textContent=ANS?'Gagal memperbarui · menampilkan data sebelumnya':'Data gagal dimuat · coba muat ulang halaman'}
+}
+addEventListener('load',()=>{render();muat();setInterval(muat,300000);document.getElementById('isi-link').onsubmit=e=>{e.preventDefault();const u=e.target.u.value.trim();if(!sah(u)){e.target.u.setCustomValidity('Tempel link CSV dari Google Sheets');e.target.reportValidity();return}try{localStorage.setItem('csv',u)}catch(x){}URL_CSV=u;muat()};document.querySelector('#isi-link input').oninput=e=>e.target.setCustomValidity('');addEventListener('hashchange',()=>{URL_CSV=cariLink();muat()})});
+</script><script>
 dash.loader('hc', {description: 'Membaca baris di bawah judul kolom; angka berformat Indonesia diubah menjadi angka; target harian = Bahan HC × 80% ÷ 60 seperti rumus monitoring; kolom tanggal dikenali dari judul seperti "01 Des".', fn: ({answer}) => {
   const v = (answer.values || (answer.content && answer.content.values));
   if (!v) throw new Error('Data monitoring tidak diterima');

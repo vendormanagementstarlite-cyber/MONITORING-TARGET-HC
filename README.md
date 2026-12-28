@@ -1,7 +1,5 @@
 # Monitoring Target HC
 
-Kode halaman dasbor penjualan Monitoring Target HC.
-
-Repositori ini hanya berisi kode, tanpa data. `index.html` tidak berjalan jika dibuka
-langsung: halaman ini membutuhkan dasbor di Claude yang membaca Google Sheets lewat
-konektor, memakai akses masing-masing pembaca.
+Dasbor penjualan Monitoring Target HC. Repositori ini tidak menyimpan data maupun link data.
+Halaman dibuka lewat link tim, yang membawa link CSV Google Sheets di bagian setelah tanda `#`.
+Data diperiksa lagi tiap 5 menit.
