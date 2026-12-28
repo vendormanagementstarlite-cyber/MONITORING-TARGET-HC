@@ -279,7 +279,7 @@
 <div class="unduh atas"><button type="button" class="utama" aria-haspopup="true">Unduh</button><div class="menu" hidden><button type="button" data-unduh="png">Gambar (PNG)</button><button type="button" data-unduh="pdf">Dokumen (PDF)</button></div></div>
 <img id="logo-starlite" alt="Starlite" style="display:block;height:34px;width:auto;margin:0 0 14px"><h1>MONITORING TARGET HC</h1>
 <p class="note">Home Connect FTTH Starlite · tab Monitoring Target HC</p>
-<div class="filters"><select class="dash-select" aria-label="Regional" data-draw="f" data-k="regional" data-source="hc"></select><select class="dash-select" aria-label="Sales lead" data-draw="f" data-k="lead" data-source="hc"></select><select class="dash-select" aria-label="Problem class" data-draw="f" data-k="problem" data-source="hc"></select><input type="date" class="dash-select" aria-label="Tanggal" data-draw="kal" data-source="hc riwayat"></div>
+<div class="filters"><select class="dash-select" aria-label="Regional" data-draw="f" data-k="regional" data-source="hc"></select><select class="dash-select" aria-label="Nama mitra" data-draw="f" data-k="mitra" data-source="hc"></select><select class="dash-select" aria-label="Sales lead" data-draw="f" data-k="lead" data-source="hc"></select><select class="dash-select" aria-label="Problem class" data-draw="f" data-k="problem" data-source="hc"></select><input type="date" class="dash-select" aria-label="Tanggal" data-draw="kal" data-source="hc riwayat"></div>
 <p class="note" data-draw="info"></p>
 <div class="hero" id="daily" data-embeddable>
 <div><span class="cap" data-draw="rh" data-k="judul_ini" data-source="ringkas_harian" data-field="judul_ini" data-row="0">—</span><span class="big num" data-draw="rh" data-k="hari_ini" data-source="ringkas_harian" data-field="hari_ini" data-row="0">—</span><span class="track" data-draw="meter" data-source="ringkas_harian" aria-hidden="true"></span><span class="cap" data-draw="rh" data-k="capai_ini" data-source="ringkas_harian" data-field="capai_ini" data-row="0">—</span></div>
@@ -406,7 +406,7 @@ dash.calc('dasar', {inputs: ['hc', 'riwayat'], title: 'Baris sesuai filter', des
   const belum = berjalan && pilih === isi;
   const hari = belum ? pilih - 1 : pilih;
   const jumlah = (r, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += r[dk[i - 1]]; return s; };
-  return data.filter((r) => (!p.regional || r.regional === p.regional) && (!p.lead || r.lead === p.lead) && (!p.problem || r.problem === p.problem)).map((r) => ({...r, hari, pilih, berjalan: belum ? 1 : 0, sebulan: dk.length, mtd: jumlah(r, 1, hari), hc7: jumlah(r, Math.max(1, hari - 6), hari), maks: Math.max(0, ...dk.slice(0, pilih).map((k) => r[k])), hari_ini: pilih ? r[dk[pilih - 1]] : 0, total_sheet: pilih === isi ? r.hc_bulan : jumlah(r, 1, pilih)}));
+  return data.filter((r) => (!p.regional || r.regional === p.regional) && (!p.mitra || r.mitra === p.mitra) && (!p.lead || r.lead === p.lead) && (!p.problem || r.problem === p.problem)).map((r) => ({...r, hari, pilih, berjalan: belum ? 1 : 0, sebulan: dk.length, mtd: jumlah(r, 1, hari), hc7: jumlah(r, Math.max(1, hari - 6), hari), maks: Math.max(0, ...dk.slice(0, pilih).map((k) => r[k])), hari_ini: pilih ? r[dk[pilih - 1]] : 0, total_sheet: pilih === isi ? r.hc_bulan : jumlah(r, 1, pilih)}));
 }});
 
 dash.calc('total', {inputs: ['dasar'], title: 'Total keseluruhan', description: 'Mitra dan stasiun dihitung unik; kolom lain dijumlah.', fn: (rows) => {
@@ -733,7 +733,7 @@ dash.draw('kal', (input) => {
 
 dash.draw('f', (sel) => {
   const k = sel.dataset.k, d = dash.data('hc');
-  const semua = {regional: 'Semua regional', lead: 'Semua sales lead', problem: 'Semua kendala'}[k];
+  const semua = {regional: 'Semua regional', mitra: 'Semua mitra', lead: 'Semua sales lead', problem: 'Semua kendala'}[k];
   const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r[k]).filter(Boolean))].sort() : [];
   sel.replaceChildren(new Option(semua, ''), ...vals.map((v) => new Option(v, v)));
   sel.value = dash.params()[k] || '';
