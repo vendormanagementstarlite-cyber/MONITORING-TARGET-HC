@@ -302,7 +302,7 @@
 <script>
 const sah=u=>/^https:\/\/docs\.google\.com\/spreadsheets\/[^ ]*output=csv/.test(u||'');
 function cariLink(){let u='';try{u=decodeURIComponent(location.hash.slice(1))}catch(e){}if(sah(u)){try{localStorage.setItem('csv',u)}catch(e){}return u}try{u=localStorage.getItem('csv')}catch(e){u=''}return sah(u)?u:''}
-let URL_CSV=cariLink();
+let URL_CSV=cariLink()||'https://docs.google.com/spreadsheets/d/e/2PACX-1vQdeDNzj3fyqF8itCmvqUn080ou73Z3wWlXc6owFYIloPUg44moWxXiW5jDDxXG70lU7FisRlUKFhtT/pub?gid=1832866157&single=true&output=csv';
 const RIW={rows:[]};
 const L={},C={},D={},P={};let M={},ANS=null,cap='';
 const get=id=>{if(id in M)return M[id];if(id==='harian_db')return M[id]=[];if(id==='riwayat')return M[id]=RIW.rows;if(id==='hc')return M[id]=L.hc({answer:ANS});return M[id]=C[id].fn(...C[id].inputs.map(get));};
